@@ -26,6 +26,6 @@ hc run --bg --keep --json --name <名稱> --cwd "<信任過的資料夾>" \
 - 用 `--settings` 帶環境變數；`hc run env X=1 ...` 在 Windows 找不到 env。
 - 不開就把 `--settings ...` 拿掉，其餘照常。
 - cwd 要是信任過的資料夾，否則會卡在 trust 提示。
-- 啟動後 `hc read <名稱>`：出現「Code Mode (experimental)」確認畫面，代表使用者還沒首次啟用過——不要代選；關掉它、改用不開的方式重派，並告訴使用者要自己在終端機確認一次。
+- 啟動後 `hc read <名稱>`：出現「Code Mode (experimental)」確認畫面，代表使用者還沒首次啟用過——不要代選、不要關掉重派，告訴使用者去那個 agent 選「Yes, turn on Code Mode」（背景 agent 在 Herdr App 裡看得到）。
 - 之後要 `--resume`／`--continue` 那個 agent，啟動指令要帶同一個 `--settings`。
 - 派工單與回報裡寫明這個 agent 有沒有開 Code Mode。
