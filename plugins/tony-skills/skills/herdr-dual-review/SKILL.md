@@ -42,7 +42,7 @@ python "SKILL_DIR/scripts/init_run.py" --base <目標分支>
 
 ```bash
 hc run --bg --no-notify --name review-codex --cwd "<repo>" python "SKILL_DIR/scripts/codex_review.py" review --base "<base>" --run-dir "<run_dir>" [--model <m>] [--effort <e>]
-python "SKILL_DIR/../herdr-run-skill/scripts/keep_beside.py" --target review-codex
+python "SKILL_DIR/../herdr-launch-agent/scripts/keep_beside.py" --target review-codex
 ```
 
 `hc run` 成功後立刻執行第二行，讓 Codex review 在呼叫端的 tab 顯示為 pane。確認腳本回報的 tab 正確，放置失敗時回報原因並停下。
@@ -66,7 +66,7 @@ hc run --bg --keep --no-notify --name review-claude --cwd "<repo>" claude --add-
 hc wait review-claude --timeout 30
 ```
 
-Claude 審查終端預設留在背景。使用者要求顯示時，才用 `python "SKILL_DIR/../herdr-run-skill/scripts/keep_beside.py" --target review-claude` 放進你所在的 tab；沒放成時審查者照常在背景跑，不影響後續步驟。
+Claude 審查終端預設留在背景。使用者要求顯示時，才用 `python "SKILL_DIR/../herdr-launch-agent/scripts/keep_beside.py" --target review-claude` 放進你所在的 tab；沒放成時審查者照常在背景跑，不影響後續步驟。
 
 回傳的 `status` 是 `null` 時，Claude 可能停在資料夾信任或更新畫面，用 `hc read --lines 0 review-claude` 看一次，有畫面要處理就照下面的規則，還在啟動就再等。等到第一回合結束後，用 `hc read --lines 0 review-claude` 看一次畫面：
 

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Herdr Launch Agent"
+  short_description: "Start a Claude or Codex agent through Herdr and check that it started cleanly"
+policy:
+  allow_implicit_invocation: true

@@ -1,6 +1,6 @@
 # tony-skills
 
-套件版本：`v0.21.2`
+套件版本：`v0.22.0`
 對應 Herdr App：`herdr-app 0.1.16`、`hc 0.1.22`
 安裝教程：[INSTALL.md](./INSTALL.md)
 <!-- 版本對齊 plugins/tony-skills/.claude-plugin/plugin.json 與 .codex-plugin/plugin.json，發版時三處一併更新 -->
@@ -19,13 +19,14 @@ Tony 的 Skills。
 | Skill | 用途 |
 | --- | --- |
 | `herdr-dual-review` | 用 Herdr App 並行執行 Claude 與 Codex 原生 code review，交叉質詢單方發現，查證每條後彙整為附處理建議的 `REVIEW.md` |
+| `herdr-launch-agent` | 經 Herdr App 開 Claude 或 Codex agent 的共通做法：啟動參數、一行派工內容、開完後檢查畫面，使用者要求時才顯示到呼叫端的 tab |
 | `herdr-run-skill` | 經 Herdr App 把指定的 skill 或 slash 指令送進 Codex 或 Claude 執行，新開時帶在啟動參數，既有的 agent 不帶 `<hc>` 標記送出，兩者都附上回報要求，並避開 Git Bash 改寫指令 |
 | `herdr-read-reply` | 經 Herdr App 讀取另一個 agent 的回覆：依要看的東西選讀畫面或讀對話紀錄原文 |
 | `code-mode-agents` | 用 `hc` 開 Claude 子 agent 前判斷要不要以 Code Mode（實驗功能）啟動，並只對該 agent 開 |
 
 ## Herdr 協作規則（Claude Code）
 
-Claude Code 在 Herdr App 的終端機啟動時（`HC_TERMINAL_ID` 有值），plugin 的 SessionStart hook 會把 `plugins/tony-skills/hooks-handlers/herdr-rules.md` 帶入 context：不代替使用者確認、一次性代工改用 sub-agent，開 Herdr agent 時用 `hc run --bg --keep` 留在背景，使用者要求顯示時才放進自己所在的 tab（`keep_beside.py`），不開新 tab；照 hc 的標準流程，派工時要求對方完成、停下或卡住時用 `hc send` 回報，收到要求就照做，需要結果才 `hc wait`。新開 session、resume、`/clear` 與 context 壓縮後都會重新帶入；不在 Herdr App 內不輸出。修改規則檔後，已開著的 session 要等下一次觸發才會讀到新版。Codex 不支援，需要 `python` 在 PATH 上。
+Claude Code 在 Herdr App 的終端機啟動時（`HC_TERMINAL_ID` 有值），plugin 的 SessionStart hook 會把 `plugins/tony-skills/hooks-handlers/herdr-rules.md` 帶入 context：不代替使用者確認、一次性代工改用 sub-agent，用 `hc run` 開 Claude 或 Codex agent 前先讀 `herdr-launch-agent`；照 hc 的標準流程，派工時要求對方完成、停下或卡住時用 `hc send` 回報，收到要求就照做，需要結果才 `hc wait`。新開 session、resume、`/clear` 與 context 壓縮後都會重新帶入；不在 Herdr App 內不輸出。修改規則檔後，已開著的 session 要等下一次觸發才會讀到新版。Codex 不支援，需要 `python` 在 PATH 上。
 
 ### herdr-dual-review
 
@@ -40,11 +41,20 @@ Claude Code 在 Herdr App 的終端機啟動時（`HC_TERMINAL_ID` 有值），p
 
 本地目標分支落後 `origin` 時自動改用 `origin/<分支>` 計算範圍（不會 fetch）。
 
+### herdr-launch-agent
+
+agent 要用 `hc run ... claude` 或 `hc run ... codex` 開 agent 時自動觸發，Herdr 協作規則也會指向它。
+
+1. 能沿用既有的 agent 就不新開；新開一律用 `hc run --bg --keep`，第一個任務直接帶在啟動參數。Codex 以 `--no-daemon -c check_for_update_on_startup=false -c features.hooks=false` 啟動，不跳 hook 信任畫面，也不執行 hook。
+2. 派工內容只放一行：Windows 上的 `codex` 是 npm 產生的 `.CMD`，參數不能含換行，反斜線路徑也可能被吃掉。任務長時寫成檔案，參數只帶檔案路徑。
+3. 開完 `hc wait --timeout 30`，必要時看一次畫面。卡在信任、hook、更新或 Code Mode 確認畫面時交給使用者操作；對方工作中不補送訊息。
+4. 預設留在背景；使用者要求顯示時才用 `keep_beside.py` 放進呼叫端所在的 tab，不會開到使用者正在看的別的 tab。
+
 ### herdr-run-skill
 
 agent 要透過 Herdr 叫 Codex 或 Claude 執行 skill 或 slash 指令時自動觸發，例如「用 herdr 交給 Codex 跑 `/mattpocock-skills:code-review ...`」或「叫右邊的 Claude agent 跑 `/simplify`」。要跑什麼、帶什麼參數由呼叫端決定，本 skill 只負責送達。
 
-1. 沿用既有的 agent，沒有就用 `hc run --bg --keep` 開，第一個指令直接帶在啟動參數，預設留在背景；使用者要求顯示時才用 `keep_beside.py` 放進呼叫端所在的 tab，不會開到使用者正在看的別的 tab。Codex 以 `--no-daemon -c check_for_update_on_startup=false -c features.hooks=false` 啟動，不跳 hook 信任畫面，也不執行 hook。
+1. 沿用既有的 agent，沒有就照 `herdr-launch-agent` 開，第一個指令直接帶在啟動參數。
 2. 既有的 agent 用 `hc send`：要觸發 skill 或 slash 指令時，只在這次呼叫清掉 `HC_TERMINAL_ID`，不帶 `<hc>` 來源標記；一般對話一律保留標記。
 3. 從 PowerShell 送，或在 Git Bash 加 `MSYS_NO_PATHCONV=1`，避免 `/compact` 被改寫成 `C:/Program Files/Git/compact`。
 4. 照原樣執行指定的 skill，不換成內建的同類功能；Codex 用 `$skill`、Claude 用 `/skill`，名稱對不上就問使用者。
@@ -62,8 +72,8 @@ agent 要看另一個 agent 的回覆時自動觸發，例如「看一下右邊�
 agent 要用 `hc run ... claude` 開子 agent 時自動觸發，由 agent 依任務自行決定。
 
 1. 開：大量讀碼、搜尋的調查任務，或單純改程式＋跑測試。不開：要送按鍵、截圖的實機測試，要用 Claude in Chrome、computer use、Remote Control 的任務，以及長駐的協調者 session。拿不準就不開。
-2. 用 `claude --settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"1"}}'` 只對該 agent 開；`hc run env X=1 ...` 在 Windows 找不到 `env`。內建 Agent 工具的 sub-agent 只有父 session 本身是 Code Mode 時才能用。
-3. 首次啟用要使用者本人在終端機確認一次；背景 agent 卡在確認畫面時不代選，改用一般模式重派並告知使用者。之後要 resume 那個 agent，啟動指令要帶同一個 `--settings`。
+2. 啟動方式照 `herdr-launch-agent`，用 `claude --settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"1"}}'` 只對該 agent 開；`hc run env X=1 ...` 在 Windows 找不到 `env`。內建 Agent 工具的 sub-agent 只有父 session 本身是 Code Mode 時才能用。
+3. 首次啟用要使用者本人在終端機確認一次；背景 agent 卡在確認畫面時不代選、不關掉重派，請使用者到該終端機確認。之後要 resume 那個 agent，啟動指令要帶同一個 `--settings`。
 
 需要 Claude Code v2.1.323 以上。
 
