@@ -1,6 +1,6 @@
 # tony-skills
 
-套件版本：`v0.22.0`
+套件版本：`v0.22.1`
 對應 Herdr App：`herdr-app 0.1.16`、`hc 0.1.22`
 安裝教程：[INSTALL.md](./INSTALL.md)
 <!-- 版本對齊 plugins/tony-skills/.claude-plugin/plugin.json 與 .codex-plugin/plugin.json，發版時三處一併更新 -->
@@ -71,7 +71,7 @@ agent 要看另一個 agent 的回覆時自動觸發，例如「看一下右邊�
 
 agent 要用 `hc run ... claude` 開子 agent 時自動觸發，由 agent 依任務自行決定。
 
-1. 開：大量讀碼、搜尋的調查任務，或單純改程式＋跑測試。不開：要送按鍵、截圖的實機測試，要用 Claude in Chrome、computer use、Remote Control 的任務，以及長駐的協調者 session。拿不準就不開。
+1. 開：大量讀碼、搜尋的調查任務，或改程式＋跑測試。不開：要送按鍵、截圖的實機測試，要用 Claude in Chrome、computer use、Remote Control 的任務，以及長駐的協調者 session。只看任務本身。
 2. 啟動方式照 `herdr-launch-agent`，用 `claude --settings '{"env":{"CLAUDE_CODE_EXPERIMENTAL_CODE_MODE":"1"}}'` 只對該 agent 開；`hc run env X=1 ...` 在 Windows 找不到 `env`。內建 Agent 工具的 sub-agent 只有父 session 本身是 Code Mode 時才能用。
 3. 首次啟用要使用者本人在終端機確認一次；背景 agent 卡在確認畫面時不代選、不關掉重派，請使用者到該終端機確認。之後要 resume 那個 agent，啟動指令要帶同一個 `--settings`。
 
