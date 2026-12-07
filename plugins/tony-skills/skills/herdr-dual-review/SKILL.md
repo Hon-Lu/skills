@@ -20,6 +20,7 @@ Claude Code 主控時直接調用原生 `code-review`，審查由它的 sub-agen
   - **審查對象**（必填）：自己的分支，或別人的 MR。沒給就和目標分支一起問，開審查者之前確定。
   - **需求來源**（選填）：ticket、規格的路徑，或 issue 編號與連結。
   - **Claude 模型／effort**、**Codex 模型／effort**（選填）。使用者沒提到的就不帶參數，沿用各 CLI 的預設。
+- 下文的 `<repo>` 是要審查的分支所在的工作目錄。分支在 worktree 時（例如 `implement-issue` 開的），`<repo>` 是那個 worktree，`init_run.py` 也要以它為工作目錄執行。Claude 主控而你不在那個工作目錄時，原生 `code-review` 看不到這條分支的變更，改用「Codex 主控」的方式另開 Claude 審查終端。
 - Claude 審查一律用 `/code-review high`，`high` 是 review 深度，和 session 的 effort 無關。Claude 主控時，原生審查沿用主控的模型與 effort。若使用者另指定 Claude 設定，先告知這項限制。
 
 ## 1. 建立執行目錄
@@ -62,7 +63,7 @@ python "SKILL_DIR/../herdr-launch-agent/scripts/keep_beside.py" --target review-
 用 Herdr 開互動式 Claude 審查者，保留對話供後續質詢。把 `/code-review` 放在啟動參數裡。
 
 ```bash
-hc run --bg --keep --no-notify --name review-claude --cwd "<repo>" claude --add-dir "<run_dir>" [--model <m>] [--effort <e>] "/code-review high <base>...HEAD"
+hc run --bg --keep --no-notify --name review-claude --cwd "<repo>" claude "/code-review high <base>...HEAD" --add-dir "<run_dir>" [--model <m>] [--effort <e>]
 hc wait review-claude --timeout 30
 ```
 

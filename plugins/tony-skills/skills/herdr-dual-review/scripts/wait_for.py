@@ -41,6 +41,8 @@ def agent_status(name):
 
 
 def main():
+    # 輸出含中文；Windows 主控台預設 cp950 會印成亂碼
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser()
     p.add_argument("--marker-file", action="append", default=[])
     p.add_argument("--exists", action="append", default=[])

@@ -31,11 +31,18 @@ def rollout_files():
     return set(glob.glob(os.path.join(root, "**", "rollout-*.jsonl"), recursive=True))
 
 
+def same_dir(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
 def session_id_of(path):
+    """本次 review 的 session id；rollout 的 cwd 不是目前目錄時回傳 None（同時段別的 Codex 留下的）。"""
     try:
         with open(path, encoding="utf-8", errors="replace") as f:
             meta = json.loads(f.readline())
         payload = meta.get("payload", {})
+        if not payload.get("cwd") or not same_dir(payload["cwd"], os.getcwd()):
+            return None
         # review 會拆出子 thread；resume 子 thread 實際接回的是根 session，直接記根 session
         return payload.get("session_id") or payload.get("id")
     except (OSError, ValueError):
@@ -70,10 +77,10 @@ def review(a, codex):
         progress.join()
         code = proc.wait()
 
-    # review 會留下 rollout 檔；抓本次新增的那一個當質詢時要接回的 session
+    # review 會留下 rollout 檔；本次新增、cwd 是這個 repo 的最新一個，就是質詢時要接回的 session
     new = [p for p in rollout_files() - before if os.path.getmtime(p) >= started - 5]
     new.sort(key=os.path.getmtime, reverse=True)
-    sid = session_id_of(new[0]) if new else None
+    sid = next(filter(None, map(session_id_of, new)), None)
     write_done(out, exit_code=code, session_id=sid, output=out, log=log)
     print(f"\n[dual-review] Codex 審查結束（exit {code}），結果：{out}", flush=True)
 

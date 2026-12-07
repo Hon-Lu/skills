@@ -45,6 +45,8 @@ def prefer_up_to_date_base(base):
 
 
 def main():
+    # 輸出含中文；Windows 主控台預設 cp950 會印成亂碼
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     p = argparse.ArgumentParser()
     p.add_argument("--base", required=True)
     a = p.parse_args()
