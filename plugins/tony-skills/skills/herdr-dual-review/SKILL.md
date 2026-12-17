@@ -17,7 +17,7 @@ Claude Code 主控時直接調用原生 `code-review`，審查由它的 sub-agen
 - 執行 `test -n "${HC_TERMINAL_ID:-}"`（PowerShell：`[bool]$env:HC_TERMINAL_ID`）。不在 Herdr App 裡就告知使用者並停止。
 - 從使用者訊息取出：
   - **目標分支**（必填，例如「目標分支：dev」）。沒給就問。
-  - **審查對象**（必填）：自己的分支，或別人的 MR。沒給就和目標分支一起問，開審查者之前確定。
+  - **審查對象**（必填）：自己的分支，或別人的 MR。沒給就和目標分支一起問，開審查者之前確定。別人的 MR 記下 MR 編號（連結最後的數字），發討論串時要用。
   - **需求來源**（選填）：ticket、規格的路徑，或 issue 編號與連結。
   - **Claude 模型／effort**、**Codex 模型／effort**（選填）。使用者沒提到的就不帶參數，沿用各 CLI 的預設。
 - 下文的 `<repo>` 是要審查的分支所在的工作目錄。分支在 worktree 時（例如 `implement-issue` 開的），`<repo>` 是那個 worktree，`init_run.py` 也要以它為工作目錄執行。Claude 主控而你不在那個工作目錄時，原生 `code-review` 看不到這條分支的變更，改用「Codex 主控」的方式另開 Claude 審查終端。
@@ -181,10 +181,12 @@ Claude 主控省略 `--agent review-claude`。
 
 最後用 `hc rm review-codex`、`hc rm ask-codex` 移除已結束的 Codex 終端機，沒跑質詢時只移除前者。逐條討論時，Claude 主控用 SendMessage 接著問原生 task，Codex 主控用 `hc send` 接著問 Claude 終端。然後回覆使用者：
 
-- `REVIEW.md` 的完整路徑；別人的 MR 再加上 `MR-COMMENT.md` 的完整路徑
+- `REVIEW.md` 的完整路徑；別人的 MR 再加上 `MR-THREADS.md` 的完整路徑，並附上每一則的內容與掛的位置，讓使用者確認文案
 - 建議摘要與總表，讓使用者可以直接回「修 1、3」，或問要討論哪一條
 - 標了 ⚠ 的條目，這些質詢有分歧
 - 查證時發現的新問題（有才寫）
 - Codex 主控時回報仍開著的 Claude 審查終端名稱與位址，討論完可用 `hc kill <名稱>`、`hc rm <名稱>` 關掉
 
 到這裡就停，要修哪些由使用者決定，程式碼等使用者指示才改。使用者做出決定後，把決定與理由寫進該條的 **決策** 一行；建議不修但使用者要修時，照使用者的決定。
+
+別人的 MR：討論中條目的建議有變動時，同步改 `REVIEW.md` 與 `MR-THREADS.md`。使用者確認文案、明確要你發出後，才照 `triage-mr.md` 的「發出討論串」發到 MR。

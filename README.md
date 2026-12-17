@@ -1,6 +1,6 @@
 # tony-skills
 
-套件版本：`v0.22.3`
+套件版本：`v0.23.0`
 對應 Herdr App：`herdr-app 0.1.16`、`hc 0.1.22`
 安裝教程：[INSTALL.md](./INSTALL.md)
 <!-- 版本對齊 plugins/tony-skills/.claude-plugin/plugin.json 與 .codex-plugin/plugin.json，發版時三處一併更新 -->
@@ -35,7 +35,7 @@ Claude Code 在 Herdr App 的終端機啟動時（`HC_TERMINAL_ID` 有值），p
 1. Claude（`/code-review high`）與 Codex（`codex review`）同時審查，只讀不寫。Codex 審查顯示在呼叫端 tab 的 pane。Claude 主控直接調用原生審查，由它的 sub-agent 執行。Codex 主控才另開 Claude 審查終端，可指定其模型與 effort。
 2. 只有一方抓到的 P0–P2，交給另一方質詢一輪。
 3. 主 agent 對照程式碼與需求來源查證每一條（含 P3），回答白話問題、是否這次造成、會不會發生、後果與修法。原條目與等級不動。
-4. 依審查對象給出建議，判斷依據不看等級：自己的分支是修／不修／你判斷；別人的 MR 是阻擋／建議／待查證／不提，並另外產出可貼上 MR 的 `MR-COMMENT.md`。
+4. 依審查對象給出建議，判斷依據不看等級：自己的分支是修／不修／你判斷；別人的 MR 是阻擋／建議／待查證／不提，並另外產出 `MR-THREADS.md`，每條一則掛在 diff 程式碼行的討論串；使用者確認文案後，可由主 agent 經 `glab` 發到 MR，作者回覆後 Resolve 關閉。
 5. 依 Codex review 的 P0–P3 等級由上而下排序，最上方放建議摘要與總表，每條標註本分支引入或既有問題，以及沿用同樣寫法的其他位置，寫入系統 temp 的 `dual-review/` 並回報路徑。使用者可以直接回「修 1、3」。
 6. 移除 Codex 已結束的終端機，保留 Claude 審查者，方便逐條討論時接著問。
 
