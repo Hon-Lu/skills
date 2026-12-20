@@ -1,5 +1,8 @@
 {
   "name": "tony-skills",
+  "metadata": {
+    "description": "T3 Code 雙審技能，整合 Claude 與 Codex 原生審查。"
+  },
   "owner": {
     "name": "Tony.Lu"
   },
@@ -7,7 +10,7 @@
     {
       "name": "tony-skills",
       "source": "./plugins/tony-skills",
-      "description": "Tony 的 Skills"
+      "description": "在 T3 Code 執行雙審、交叉質詢與逐項查證。"
     }
   ]
 }

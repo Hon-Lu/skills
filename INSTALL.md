@@ -1,4 +1,6 @@
-## 安裝教程
+## 安裝與更新
+
+從 v0.23.1 升級時，按使用的 provider 執行下方更新指令。更新後在 T3 開新對話，確認本套件只顯示 `t3-dual-review`。若仍顯示舊版，請重啟 T3 再試。既有對話中已載入的規則會留在上下文中。
 
 本 repository 為 public，Claude Code 與 Codex 都可以直接從 GitHub 安裝，不需要先 clone。
 
@@ -18,12 +20,11 @@
 /reload-plugins
 ```
 
-更新指令：
-```
-/plugin marketplace update tony-skills
-```
-```
-/reload-plugins
+更新時在終端先更新 marketplace，再更新外掛本身。
+
+```powershell
+claude plugin marketplace update tony-skills
+claude plugin update tony-skills@tony-skills
 ```
 
 移除指令：
@@ -72,14 +73,8 @@ codex plugin list
 
 ### 前置需求
 
-`herdr-dual-review` 需要 Herdr App（含 `hc`）、Claude Code CLI、Codex CLI 與 Python 3，主 agent 必須在 Herdr App 的終端機裡執行。
+- 在 T3 Code 執行，能使用 Claude Code 的原生 `code-review`。Codex 主控或跨目錄審查時，需在 T3 啟用可派工的 Claude provider。
+- Python 3（`python`）、Git、已登入的 Codex CLI（`codex`）。
+- 要在 GitLab 發討論串才需要已登入的 `glab`。未安裝時仍可產生留言草稿。
 
-### Codex 使用 Herdr 流程的設定
-
-Codex 預設在 sandbox 裡執行指令，連不到 Herdr 的具名管道，`hc send` 會失敗（`cannot access its pipe: 存取被拒。 (os error 5)`），子 agent 無法主動回報。在 `~/.codex/rules/default.rules` 加入下列規則，只放行與 Herdr 溝通用的子指令，其餘指令仍在 sandbox 內執行：
-
-```
-prefix_rule(pattern=["hc", ["send", "wait", "read", "ls", "get", "interrupt"]], decision="allow")
-```
-
-`hc run`、`hc exec` 能在 sandbox 外啟動任意程式，不要放行。
+[用法與審查流程](./README.md)

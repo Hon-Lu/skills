@@ -1,7 +1,7 @@
 {
   "name": "tony-skills",
-  "version": "0.23.1",
-  "description": "Tony 的 Skills",
+  "version": "0.24.0",
+  "description": "在 T3 Code 執行雙審、交叉質詢與逐項查證。",
   "author": {
     "name": "Tony.Lu"
   },

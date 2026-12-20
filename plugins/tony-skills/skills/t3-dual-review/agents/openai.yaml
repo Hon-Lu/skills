@@ -1,0 +1,5 @@
+interface:
+  display_name: "T3 Dual Review"
+  short_description: "Claude + Codex native review via T3"
+policy:
+  allow_implicit_invocation: false
