@@ -60,7 +60,7 @@ python "SKILL_DIR/scripts/post_mr_threads.py" --mr <MR 編號> --file "<run_dir>
 `dry_run` 成功後拿掉 `--dry-run` 再跑一次發出。依結果處理：
 
 - `ok`：把每則的 `discussion_id` 與掛的位置寫進 `REVIEW.md` 該條的 **決策** 一行。回報使用者時附上 `merge_requires_resolved`，true 表示這些討論串解決前 MR 不能合併。
-- `head_changed`：作者在審查後推了新 commit，沒有發出任何留言。fetch 後看 `<head>..<mr_head>` 改了什麼，確認每條仍成立、標記的行號仍對得上，必要時改 `MR-THREADS.md`，告知使用者後以 `mr_head` 當 `--head` 重跑。
+- `head_changed`：作者在審查後推了新 commit，沒有發出任何留言。停止發布並告知使用者。重新核對新版本、問題、文案與行號，確認授權仍涵蓋新內容後，才對新版本重做預檢。勿直接替換 `--head` 後送出。
 - `error`：照 `reason` 告知使用者；`posted` 列出已開好的討論串，重跑前先從 `MR-THREADS.md` 拿掉它們，避免重複。`not_on_code_line` 表示該則被收成一般留言，先請使用者決定要不要刪掉。
 
 repo 不在 GitLab 或沒有 `glab` 時，請使用者照 `MR-THREADS.md` 自己在 MR 的對應行貼上。

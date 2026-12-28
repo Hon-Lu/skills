@@ -1,6 +1,12 @@
 ## 安裝與更新
 
-從 v0.23.1 升級時，按使用的 provider 執行下方更新指令。更新後在 T3 開新對話，確認本套件只顯示 `t3-dual-review`。若仍顯示舊版，請重啟 T3 再試。既有對話中已載入的規則會留在上下文中。
+v0.25.0 起提供 `dual-review` 共用入口與 `t3-dual-review` 相容入口。執行既有 provider 的更新指令後，開新對話確認能選到新技能。舊對話已載入的規則不會隨更新改變。
+
+### 本機驗證
+
+在 T3 Code 或 Orca 的待審工作區，明確指定本機 [dual-review/SKILL.md](./plugins/tony-skills/skills/dual-review/SKILL.md) 的絕對路徑，附上目標分支與審查對象。複製獨立技能時帶上整個 `dual-review` 目錄。若也要舊指令，讓 `t3-dual-review` 與它並列。只更新本機檔案不會改變已安裝的 GitHub 版本。
+
+### 從 GitHub 安裝已發佈版本
 
 本 repository 為 public，Claude Code 與 Codex 都可以直接從 GitHub 安裝，不需要先 clone。
 
@@ -73,7 +79,8 @@ codex plugin list
 
 ### 前置需求
 
-- 在 T3 Code 執行，能使用 Claude Code 的原生 `code-review`。Codex 主控或跨目錄審查時，需在 T3 啟用可派工的 Claude provider。
+- Claude Code 能呼叫原生 `code-review`。在 T3 Code 由 Codex 主控或跨目錄時，需啟用可派工的 Claude provider。
+- 在 Orca 需要可識別的工作區與對話身分。派工時確認 Orca CLI 的 `agent installed` 列出 Claude，且可使用 `orchestration worker-start` 和 `orchestration send`。兩方需能存取同一份 repo、技能與本輪暫存目錄。
 - Python 3（`python`）、Git、已登入的 Codex CLI（`codex`）。
 - 要在 GitLab 發討論串才需要已登入的 `glab`。未安裝時仍可產生留言草稿。
 

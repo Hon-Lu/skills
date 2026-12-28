@@ -1,4 +1,4 @@
-﻿"""從 T3 在待審 repo 執行 Codex 原生 review 或質詢，結果寫檔，結束時寫 <輸出檔>.done.json。
+﻿"""在待審 repo 執行 Codex 原生 review 或質詢，結果寫檔，結束時寫 <輸出檔>.done.json。
 
   review：codex review --base <base>，stdout 寫入 <run-dir>/codex-review.md
   ask   ：接回 review 的 session（codex exec resume）回答質詢，保留它審過的脈絡；
@@ -38,20 +38,23 @@ def review_session(log):
 
 
 def write_done(out, **info):
-    with open(out + ".done.json", "w", encoding="utf-8") as f:
+    marker = out + ".done.json"
+    with open(marker + ".tmp", "x", encoding="utf-8") as f:
         json.dump(info, f, ensure_ascii=False)
+    os.replace(marker + ".tmp", marker)
 
 
 def review(a, codex):
     out = os.path.join(a.run_dir, "codex-review.md")
     log = os.path.join(a.run_dir, "codex-review.log")
     cmd = [codex, "--no-daemon", "review", "--base", a.base] + overrides(a.model, a.effort)
-    # T3 會把指令輸出帶回對話，兩份原始紀錄只留在這次的執行目錄。
-    with open(out, "wb") as fo, open(log, "wb") as fe:
+    # 兩份原始紀錄只留在這次的執行目錄，完成後才寫入狀態。
+    with open(out, "xb") as fo, open(log, "xb") as fe:
         code = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe).returncode
     sid = review_session(log)
     write_done(out, exit_code=code, session_id=sid, output=out, log=log)
     print(f"\n[dual-review] Codex 審查結束（exit {code}），結果：{out}", flush=True)
+    return code
 
 
 def ask(a, codex):
@@ -62,10 +65,11 @@ def ask(a, codex):
     else:
         cmd = [codex, "--no-daemon", "exec", "-o", a.out] + overrides(a.model, a.effort) + ["-"]
     log = a.out + ".log"
-    with open(log, "wb") as fe:
+    with open(log, "xb") as fe:
         code = subprocess.run(cmd, input=prompt.encode("utf-8"), stdout=subprocess.DEVNULL, stderr=fe).returncode
     write_done(a.out, exit_code=code, session_id=a.session, output=a.out, log=log, resumed=bool(a.session))
     print(f"\n[dual-review] Codex 質詢結束（exit {code}），結果：{a.out}", flush=True)
+    return code
 
 
 def main():
@@ -88,7 +92,10 @@ def main():
         s.add_argument("--model")
         s.add_argument("--effort")
     a = p.parse_args()
-    (review if a.mode == "review" else ask)(a, codex)
+    out = os.path.join(a.run_dir, "codex-review.md") if a.mode == "review" else a.out
+    if any(os.path.lexists(out + suffix) for suffix in ("", ".log", ".done.json", ".done.json.tmp")):
+        p.error("本輪輸出已存在，請核對先前執行結果，勿重複啟動")
+    sys.exit((review if a.mode == "review" else ask)(a, codex))
 
 
 if __name__ == "__main__":

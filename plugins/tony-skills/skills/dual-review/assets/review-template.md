@@ -1,10 +1,11 @@
 ﻿# 雙審 Code Review：{branch}
 
-- **範圍**：`{branch}` 相對 `{base}`（merge-base `{merge_base}`，{commits} 個 commit，{files_changed} 個檔案）
+- **範圍**：`{branch}` 相對 `{base}`（HEAD `{head}`，基準 `{base_sha}`，merge-base `{merge_base}`，{commits} 個 commit，{files_changed} 個檔案）
 - **審查對象**：{自己的分支／別人的 MR}
 - **需求來源**：{讀過的 ticket、規格或 issue；沒有就寫「未讀到，需求已定案的條目無法排除」}
 - **Claude**：`/code-review high {base}...HEAD`，模型 {claude_model}，effort {claude_effort}
 - **Codex**：`codex review --base {base}`，模型 {codex_model}，effort {codex_effort}
+- **執行平台與完成狀態**：{平台}，{兩方完成／單方完成及原因}，{質詢狀態}
 - **Session**：Claude `{claude_session}`／Codex `{codex_session}`
 - **原始結果**：`{run_dir}`
 
