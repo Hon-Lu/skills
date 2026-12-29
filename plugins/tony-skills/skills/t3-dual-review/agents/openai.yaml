@@ -1,5 +1,0 @@
-interface:
-  display_name: "T3 Dual Review"
-  short_description: "T3 shortcut for the shared dual-review skill"
-policy:
-  allow_implicit_invocation: false

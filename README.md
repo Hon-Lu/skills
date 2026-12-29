@@ -1,9 +1,9 @@
 # tony-skills
 
-套件版本 `v0.25.0` · [安裝與更新](./INSTALL.md)
+套件版本 `v0.26.0` · [安裝與更新](./INSTALL.md)
 <!-- 版本對齊 plugins/tony-skills/.claude-plugin/plugin.json 與 .codex-plugin/plugin.json，發版時三處一併更新 -->
 
-[dual-review](./plugins/tony-skills/skills/dual-review/SKILL.md) 讓 T3 Code 和 Orca 共用 Claude 與 Codex 的雙審流程。只在明確呼叫時執行。原有的 [t3-dual-review](./plugins/tony-skills/skills/t3-dual-review/SKILL.md) 會轉到同一份流程，不需改寫既有指令。
+[dual-review](./plugins/tony-skills/skills/dual-review/SKILL.md) 讓 T3 Code 和 Orca 共用 Claude 與 Codex 的雙審流程。只在使用者或派工的主 agent 指名 `dual-review` 時執行，只說「雙審」或「code review」不會啟動。
 
 ## 開始雙審
 
@@ -16,7 +16,7 @@ $tony-skills:dual-review 目標分支：dev，審查對象：別人的 MR，MR �
 
 對話掛載多個專案或從 Bot Home 發起時，指定待審的 repo 或 worktree。可附需求來源、MR 連結、兩邊的模型與 effort。審查範圍是已提交的差異，工作區有未提交內容時會先停止。本地目標分支落後時自動改用 `origin/<分支>`，不會自行 fetch。
 
-- [T3 Code](./plugins/tony-skills/skills/dual-review/references/t3.md) 用 Claude 原生 Skill 或 T3 子對話。舊的 `$tony-skills:t3-dual-review` 仍可使用。
+- [T3 Code](./plugins/tony-skills/skills/dual-review/references/t3.md) 用 Claude 原生 Skill 或 T3 子對話。
 - [Orca](./plugins/tony-skills/skills/dual-review/references/orca.md) 在指定工作區直接用 Claude 原生 Skill 或派出 Claude Worker。Bot 若需要委派整輪，工作區的 Worker 負責雙審，後續問題接回該輪對話。
 
 ## 審查流程

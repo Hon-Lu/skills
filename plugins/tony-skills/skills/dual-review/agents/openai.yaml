@@ -2,4 +2,4 @@ interface:
   display_name: "Dual Review"
   short_description: "Claude + Codex native review in T3 and Orca"
 policy:
-  allow_implicit_invocation: false
+  allow_implicit_invocation: true
